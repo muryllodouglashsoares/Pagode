@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Scripts de instalação só para quem realmente precisa (cadeia de suprimentos, security.md §11).
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+  - argon2
+  - '@prisma/engines'
+  - prisma
+  - '@prisma/client'

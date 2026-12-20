@@ -1,0 +1,248 @@
+/* ── Janela ─────────────────────────────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) minmax(0, 1fr);
+  height: 100%;
+}
+.titlebar {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+  /* Em Windows/Linux, reserva o espaço dos controles nativos (titleBarOverlay). */
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  background: var(--chrome);
+  color: var(--chrome-text);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.titlebar-mac {
+  padding-left: 84px;
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  letter-spacing: 0.01em;
+}
+.app-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.app-body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Login e cadastro ───────────────────────────────────────────────────── */
+.auth {
+  display: grid;
+  grid-template-columns: minmax(340px, 40%) minmax(0, 1fr);
+}
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-6);
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  overflow: hidden;
+}
+.auth-brand h2 {
+  color: #ffffff;
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-3);
+}
+.auth-brand p {
+  max-width: 32ch;
+  color: var(--sidebar-text);
+}
+.auth-tagline {
+  margin-top: var(--space-3);
+  color: var(--sidebar-muted);
+  font-size: var(--text-sm);
+}
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  overflow: auto;
+}
+.auth-card {
+  width: min(100%, 400px);
+}
+.auth-card h1 {
+  font-size: var(--text-2xl);
+}
+.lede {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+.auth-card form {
+  margin-top: var(--space-5);
+}
+.auth-switch {
+  margin-top: var(--space-5);
+  color: var(--text-muted);
+}
+
+/* ── Shell autenticado ──────────────────────────────────────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  position: relative;
+}
+.skip-link {
+  /* Escondido de verdade até receber foco por teclado. */
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  z-index: 20;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sidebar {
+  padding: var(--space-4) var(--space-3);
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+}
+.sidebar ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--sidebar-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-link:hover {
+  background: var(--sidebar-active);
+}
+.nav-link[aria-current='page'] {
+  background: var(--sidebar-active);
+  font-weight: 700;
+}
+.sidebar :focus-visible {
+  outline-color: #ffffff;
+}
+.shell-main {
+  display: grid;
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.topbar h1 {
+  font-size: var(--text-xl);
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.content {
+  overflow: auto;
+  padding: var(--space-6);
+}
+
+/* ── Telas de conteúdo ──────────────────────────────────────────────────── */
+.welcome {
+  max-width: 640px;
+}
+.welcome h2 {
+  font-size: var(--text-2xl);
+}
+.welcome-action {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.welcome-beat {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-7);
+}
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 440px;
+  margin: var(--space-7) auto 0;
+  text-align: center;
+}
+.empty-state h2 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-3);
+}
+.empty-state p:not(.field-hint) {
+  color: var(--text-muted);
+}
+.settings {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 560px;
+}
+.settings h2 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+.settings dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+.settings dt {
+  color: var(--text-muted);
+}
+.settings dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Abertura e erro de inicialização ───────────────────────────────────── */
+.splash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  text-align: center;
+}
+.splash h1 {
+  font-size: var(--text-2xl);
+}
+.splash p {
+  color: var(--text-muted);
+}

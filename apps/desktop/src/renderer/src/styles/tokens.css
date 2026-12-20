@@ -1,0 +1,98 @@
+/*
+ * Tokens do Pagode. Direção visual (product-scope.md §12): jabuticaba (roxo profundo) na marca
+ * e na barra lateral, neutros levemente violeta, verde/âmbar/vermelho/azul só para status
+ * (sempre com ícone e texto), Bricolage Grotesque nos títulos e Instrument Sans no texto.
+ *
+ * ATENÇÃO: o arquivo Figma só tem as fundações (P-13) e não pôde ser lido nesta sessão.
+ * Os valores abaixo seguem a direção documentada e foram validados por contraste (WCAG 2.2 AA);
+ * devem ser reconciliados com as variáveis do Figma (coleções Primitivos / Tema Claro / Tema Escuro / Medidas).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Tipografia */
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-3xl: 34px;
+
+  /* Medidas (grade de 4 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --titlebar-h: 40px;
+  --sidebar-w: 232px;
+  --topbar-h: 56px;
+  --control-h: 40px;
+
+  /* Barra de título e lateral: iguais nos dois temas (a marca não muda de tema) */
+  --chrome: #2b0f40;
+  --chrome-text: #ebddf7;
+  --sidebar: #2b0f40;
+  --sidebar-text: #ebddf7;
+  --sidebar-muted: #c5aedd;
+  --sidebar-active: #4a2268;
+
+  /* Tema claro */
+  --bg: #f6f3f9;
+  --surface: #ffffff;
+  --sunken: #eee8f4;
+  --border: #ddd5e6;
+  --border-control: #7e7191;
+  --text: #1f1729;
+  --text-muted: #5a4d68;
+  --brand: #4b1d6b;
+  --brand-hover: #3c1556;
+  --on-brand: #ffffff;
+  --focus: #7a2fb8;
+
+  --ok: #17613b;
+  --ok-bg: #e1f2e9;
+  --warn: #7a4a00;
+  --warn-bg: #fbebc8;
+  --danger: #a4221b;
+  --danger-bg: #fbe1df;
+  --info: #1b5a9c;
+  --info-bg: #dfebf8;
+
+  /* Barras da "batida" sobre o painel escuro da marca */
+  --beat-ok: #6fd3a0;
+  --beat-slow: #f0be55;
+  --beat-fail: #ff9a92;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #150f1c;
+    --surface: #1f1728;
+    --sunken: #110b17;
+    --border: #3a2c49;
+    --border-control: #8a79a0;
+    --text: #f1eaf8;
+    --text-muted: #b8aacb;
+    --brand: #c79bef;
+    --brand-hover: #d6b4f5;
+    --on-brand: #1b0c29;
+    --focus: #c79bef;
+
+    --ok: #6fd3a0;
+    --ok-bg: #12301f;
+    --warn: #f0be55;
+    --warn-bg: #33260a;
+    --danger: #ff9a92;
+    --danger-bg: #3a1512;
+    --info: #8dbbf0;
+    --info-bg: #102a47;
+  }
+}

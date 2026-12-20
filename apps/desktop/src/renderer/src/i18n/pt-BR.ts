@@ -1,0 +1,80 @@
+/** Todos os textos da interface (RNF-08). Verbos de ação consistentes; sem jargão técnico. */
+export const t = {
+  app: { name: 'Pagode', loading: 'Abrindo o Pagode…' },
+  brand: {
+    headline: 'Sua API está respondendo?',
+    body: 'Cadastre o endereço, escolha o intervalo e acompanhe cada verificação, mesmo com o app fechado.',
+    tagline: 'Uma batida que falha é visível.',
+  },
+  startup: {
+    title: 'Não foi possível abrir sua sessão',
+    retry: 'Tentar de novo',
+  },
+  login: {
+    title: 'Entrar no Pagode',
+    subtitle: 'Veja se suas APIs estão respondendo.',
+    email: 'E-mail',
+    password: 'Senha',
+    submit: 'Entrar',
+    submitting: 'Entrando…',
+    noAccount: 'Ainda não tem conta?',
+    createAccount: 'Criar conta',
+    blocked: (time: string) => `Muitas tentativas. Tente de novo em ${time}.`,
+    insecureStorage:
+      'Este computador não tem um cofre seguro para guardar sua sessão. Você vai precisar entrar de novo toda vez que abrir o Pagode.',
+  },
+  register: {
+    title: 'Criar conta',
+    subtitle: 'Leva menos de um minuto.',
+    name: 'Nome',
+    email: 'E-mail',
+    password: 'Senha',
+    passwordHint: 'De 10 a 128 caracteres. Uma frase longa funciona bem.',
+    showPassword: 'Mostrar senha',
+    hidePassword: 'Ocultar senha',
+    submit: 'Criar conta',
+    submitting: 'Criando conta…',
+    hasAccount: 'Já tem conta?',
+    signIn: 'Entrar',
+  },
+  nav: {
+    label: 'Navegação principal',
+    home: 'Início',
+    monitors: 'Monitores',
+    settings: 'Configurações',
+    skip: 'Ir para o conteúdo',
+  },
+  connection: {
+    online: 'Conectado',
+    reconnecting: 'Reconectando',
+    offline: 'Sem conexão',
+  },
+  userMenu: {
+    open: 'Abrir menu da conta',
+    signOut: 'Sair',
+    signingOut: 'Saindo…',
+  },
+  home: {
+    greeting: (name: string) => `Olá, ${name}.`,
+    body: 'Cadastre o endereço de uma API para acompanhar se ela está respondendo, quão rápido e como esteve ao longo do tempo.',
+    createMonitor: 'Criar monitor',
+    soon: 'A criação de monitores estará disponível em breve.',
+    beatCaption: 'Cada barra será uma verificação.',
+  },
+  monitors: {
+    title: 'Nenhum monitor ainda',
+    body: 'Quando você criar um monitor, ele aparece aqui com o status, a latência e a última verificação.',
+  },
+  settings: {
+    account: 'Conta',
+    name: 'Nome',
+    email: 'E-mail',
+    appearance: 'Aparência',
+    appearanceBody: 'O Pagode usa o tema claro ou escuro do seu sistema.',
+    version: 'Versão do aplicativo',
+  },
+  time: {
+    minutes: (m: number) => `${m} min`,
+    seconds: (s: number) => `${s} s`,
+  },
+} as const;
