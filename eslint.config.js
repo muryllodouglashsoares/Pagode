@@ -53,7 +53,7 @@ export default tseslint.config(
         { patterns: ['electron', 'electron/*', 'node:*', 'fs', 'path', 'child_process', 'os'] },
       ],
       // DT-02: o renderer importa só TIPOS de contracts (sem zod no bundle).
-      // O único runtime permitido é o subcaminho leve `@pagode/contracts/errors`.
+      // Runtime permitido só nos subcaminhos leves, sem zod: `errors` e `monitor-constants`.
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {

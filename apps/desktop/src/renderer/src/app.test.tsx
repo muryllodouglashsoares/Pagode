@@ -242,9 +242,9 @@ describe('shell', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Monitores' }));
     expect(await screen.findByText('Nenhum monitor ainda')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Monitores');
-    expect(
-      (screen.getAllByRole('button', { name: /Criar monitor/ })[0] as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect(screen.getByRole('link', { name: 'Criar monitor' }).getAttribute('href')).toBe(
+      '/monitors/new',
+    );
   });
 
   it('menu do usuário: mostra nome e e-mail, fecha com Esc devolvendo o foco', async () => {

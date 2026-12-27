@@ -1,5 +1,13 @@
 import { IPC_CHANNELS, connectionStateSchema } from '@pagode/contracts';
-import type { ConnectionState, PagodeApi, Result, UserSession, AppInfo } from '@pagode/contracts';
+import type {
+  AppInfo,
+  ConnectionState,
+  Monitor,
+  MonitorList,
+  PagodeApi,
+  Result,
+  UserSession,
+} from '@pagode/contracts';
 
 /** O que o preload precisa do Electron. Nada além disto é tocado. */
 export interface IpcBridge {
@@ -25,6 +33,15 @@ export function createPagodeApi(bridge: IpcBridge): PagodeApi {
     },
     app: {
       getInfo: () => call<AppInfo>(IPC_CHANNELS.appGetInfo),
+    },
+    monitors: {
+      list: () => call<MonitorList>(IPC_CHANNELS.monitorsList),
+      get: (id) => call<Monitor>(IPC_CHANNELS.monitorsGet, id),
+      create: (input) => call<Monitor>(IPC_CHANNELS.monitorsCreate, input),
+      update: (id, input) => call<Monitor>(IPC_CHANNELS.monitorsUpdate, id, input),
+      delete: (id) => call<void>(IPC_CHANNELS.monitorsDelete, id),
+      pause: (id) => call<Monitor>(IPC_CHANNELS.monitorsPause, id),
+      resume: (id) => call<Monitor>(IPC_CHANNELS.monitorsResume, id),
     },
     connection: {
       getState: () => call<ConnectionState>(IPC_CHANNELS.connectionGetState),

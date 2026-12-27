@@ -61,6 +61,14 @@ describe('superfície de window.pagode', () => {
     await api.app.getInfo();
     await api.connection.getState();
     api.connection.onChange(() => {});
+    const id = '33333333-3333-4333-8333-333333333333';
+    await api.monitors.list();
+    await api.monitors.get(id);
+    await api.monitors.create({ name: 'A', url: 'https://a.co', authorizationConfirmed: true });
+    await api.monitors.update(id, { name: 'B' });
+    await api.monitors.delete(id);
+    await api.monitors.pause(id);
+    await api.monitors.resume(id);
     expect([...used].sort()).toEqual(Object.values(IPC_CHANNELS).sort());
     for (const fn of [api.auth.login, api.auth.logout, api.app.getInfo])
       expect(fn.length).toBeLessThanOrEqual(1);

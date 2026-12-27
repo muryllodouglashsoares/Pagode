@@ -33,10 +33,22 @@ export function installPagode(
     logout: () => Promise<Result<void>>;
     secure: boolean;
     connection: ConnectionState;
+    monitors: Partial<PagodeApi['monitors']>;
   }> = {},
 ) {
   let listener: ((s: ConnectionState) => void) | null = null;
+  const missing = async () => errR('NOT_FOUND', 'Não encontramos o que você procurava.');
+  const m = overrides.monitors ?? {};
   const api = {
+    monitors: {
+      list: vi.fn(m.list ?? (async () => okR({ items: [], total: 0, limit: 20 }))),
+      get: vi.fn(m.get ?? missing),
+      create: vi.fn(m.create ?? missing),
+      update: vi.fn(m.update ?? missing),
+      delete: vi.fn(m.delete ?? (async () => okR(undefined))),
+      pause: vi.fn(m.pause ?? missing),
+      resume: vi.fn(m.resume ?? missing),
+    },
     auth: {
       getSession: vi.fn(overrides.getSession ?? (async () => okR(null))),
       login: vi.fn(overrides.login ?? (async () => okR({ user: USER }))),

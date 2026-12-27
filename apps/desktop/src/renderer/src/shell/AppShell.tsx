@@ -7,17 +7,21 @@ import { useConnection } from '../connection/useConnection';
 import { t } from '../i18n/pt-BR';
 import { Sidebar } from './Sidebar';
 
-const TITLES: Record<string, string> = {
-  '/': t.nav.home,
-  '/monitors': t.nav.monitors,
-  '/settings': t.nav.settings,
-};
+function titleFor(pathname: string): string {
+  if (pathname === '/') return t.nav.home;
+  if (pathname === '/settings') return t.nav.settings;
+  if (pathname === '/monitors') return t.nav.monitors;
+  if (pathname === '/monitors/new') return t.monitors.newTitle;
+  if (/^\/monitors\/[^/]+\/edit$/.test(pathname)) return t.monitors.editTitle;
+  if (pathname.startsWith('/monitors/')) return t.monitors.detailTitle;
+  return t.app.name;
+}
 
 export function AppShell({ user }: { user: PublicUser }) {
   const connection = useConnection();
   const { pathname } = useLocation();
   const heading = useRef<HTMLHeadingElement>(null);
-  const title = TITLES[pathname] ?? t.app.name;
+  const title = titleFor(pathname);
 
   // A cada troca de tela, o foco vai ao título (leitores de tela anunciam onde estão).
   useEffect(() => {

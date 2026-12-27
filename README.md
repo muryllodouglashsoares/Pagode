@@ -1,8 +1,8 @@
 # Pagode
 
 Monitor de disponibilidade de APIs: app desktop (Electron + React) + API (Fastify) + PostgreSQL.
-**Estado: Fase 1 (fundação)** — autenticação, sessões e shell do app. Monitores, verificações,
-histórico, métricas e alertas pertencem às fases seguintes. Relatório técnico: [`docs/fase-1-relatorio.md`](docs/fase-1-relatorio.md).
+**Estado: Fase 2** — autenticação, sessões e gerenciamento de monitores ([`docs/monitors.md`](docs/monitors.md)).
+Os monitores ainda **não são verificados**: o motor HTTP é a Fase 3. Fundação: [`docs/fase-1-relatorio.md`](docs/fase-1-relatorio.md).
 
 ## Requisitos
 

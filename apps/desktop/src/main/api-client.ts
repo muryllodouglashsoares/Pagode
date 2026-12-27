@@ -25,8 +25,8 @@ export interface ApiClientOptions {
 }
 
 export interface ApiRequest<T> {
-  method: 'GET' | 'POST';
-  /** Caminho fixo definido no código; nunca montado a partir de entrada do usuário. */
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  /** Caminho definido no código; o único trecho variável é um UUID já validado pelo IPC. */
   path: string;
   body?: unknown;
   accessToken?: string | undefined;

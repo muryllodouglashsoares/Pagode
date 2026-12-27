@@ -9,6 +9,7 @@ import { ApiClient } from './api-client';
 import { ConnectionMonitor } from './connection-monitor';
 import { DesktopConfigError, resolveApiUrl } from './config';
 import { createIpcRegistrar } from './ipc';
+import { registerMonitorIpc } from './monitors';
 import { resolveAssetPath } from './protocol';
 import { APP_HOST, APP_SCHEME, PROD_CSP, trustedOrigins } from './security';
 import { SessionManager } from './session-manager';
@@ -114,6 +115,7 @@ async function bootstrap(): Promise<void> {
       secureStorageAvailable: sessions.isSecureStorageAvailable(),
     }),
   );
+  registerMonitorIpc(ipc, sessions);
   ipc.handle(IPC_CHANNELS.connectionGetState, () => ok(monitor.getState()));
 
   // Único evento main → renderer, somente com valor de enum.

@@ -113,6 +113,11 @@ export class SessionManager {
     return ok(userSessionSchema.parse({ user: me.data.user }));
   }
 
+  /** Requisição autenticada para os demais módulos do processo principal. */
+  request<T>(req: Omit<ApiRequest<T>, 'accessToken'>): Promise<Result<T>> {
+    return this.authed(req);
+  }
+
   // ── internos ──────────────────────────────────────────────────────────────
 
   private async startSession(

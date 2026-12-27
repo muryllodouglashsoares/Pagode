@@ -1,10 +1,11 @@
+import { Link } from 'react-router';
 import { Batida } from '../components/Batida';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../auth/AuthProvider';
 import { firstName } from '../lib/format';
 import { t } from '../i18n/pt-BR';
 
-/** RF-SHL-02: boas-vindas para conta sem monitores. O botão fica desativado até a Fase 2. */
+/** RF-SHL-02: boas-vindas e atalho para o primeiro monitor. */
 export function HomePage() {
   const { state } = useAuth();
   const name = state.status === 'authenticated' ? firstName(state.user.displayName) : '';
@@ -13,13 +14,11 @@ export function HomePage() {
       <h2 id="boas-vindas">{t.home.greeting(name)}</h2>
       <p className="lede">{t.home.body}</p>
       <div className="welcome-action">
-        <button type="button" className="btn btn-primary" disabled aria-describedby="em-breve">
+        <Link to="/monitors/new" className="btn btn-primary">
           <Icon name="plus" />
           {t.home.createMonitor}
-        </button>
-        <p id="em-breve" className="field-hint">
-          {t.home.soon}
-        </p>
+        </Link>
+        <Link to="/monitors">{t.home.seeMonitors}</Link>
       </div>
       <div className="welcome-beat">
         <Batida variant="empty" />

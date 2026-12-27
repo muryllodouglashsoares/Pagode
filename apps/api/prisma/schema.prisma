@@ -1,5 +1,5 @@
-// Fase 1: somente identidade e autenticação (data-model.md §3.1 e §3.2).
-// Monitores, resultados e recuperação de senha pertencem a fases posteriores.
+// Identidade e autenticação (data-model.md §3.1 e §3.2) e monitores (§3.4).
+// Agendamento, resultados e recuperação de senha pertencem a fases posteriores.
 
 generator client {
   provider     = "prisma-client"
@@ -22,6 +22,7 @@ model User {
   updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   sessions Session[]
+  monitors Monitor[]
 
   @@map("users")
 }
@@ -47,4 +48,32 @@ model Session {
   @@index([familyId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+enum MonitorMethod {
+  GET
+
+  @@map("monitor_method")
+}
+
+model Monitor {
+  id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                   String        @map("user_id") @db.Uuid
+  name                     String        @db.VarChar(80)
+  url                      String        @db.VarChar(2048)
+  method                   MonitorMethod @default(GET)
+  intervalSeconds          Int           @default(300) @map("interval_seconds")
+  timeoutMs                Int           @default(10000) @map("timeout_ms")
+  expectedStatusMin        Int           @default(200) @map("expected_status_min") @db.SmallInt
+  expectedStatusMax        Int           @default(299) @map("expected_status_max") @db.SmallInt
+  followRedirects          Boolean       @default(true) @map("follow_redirects")
+  isPaused                 Boolean       @default(false) @map("is_paused")
+  authorizationConfirmedAt DateTime      @map("authorization_confirmed_at") @db.Timestamptz(6)
+  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("monitors")
 }

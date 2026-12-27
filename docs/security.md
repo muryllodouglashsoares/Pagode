@@ -1,6 +1,6 @@
 # Pagode — Segurança
 
-> Status: rascunho para aprovação (Fase 0). Este documento define os requisitos de segurança que a Fase 1 deve implementar e testar. Nada aqui está implementado ainda.
+> Status: rascunho para aprovação (Fase 0). Este documento define os requisitos de segurança que a Fase 1 deve implementar e testar. A situação de cada item implementado está nas notas das seções e nos relatórios de fase.
 
 ## 1. Modelo de ameaças (resumo)
 
@@ -166,6 +166,10 @@ Pontos:
 6. Campos que o cliente não deve definir (`status`, `userId`, `nextRunAt`, `leaseUntil`) são rejeitados no schema de entrada (`.strict()`), evitando mass assignment.
 
 ## 8. SSRF e política de destino
+
+> **Situação na Fase 2:** S-01, S-02, S-04 e S-11 estão implementados no cadastro e na edição
+> (`apps/api/src/modules/monitors/destination-policy.ts`). Isso **não basta** contra SSRF: S-03 e S-05 a S-10
+> são obrigatórios no worker da Fase 3 antes da primeira requisição. Ver [`monitors.md`](monitors.md) §5.
 
 **Por que isso importa já no MVP.** O checker, que roda no servidor, faz requisições para URLs escolhidas por usuários. Sem controle, um usuário poderia fazer o servidor consultar `169.254.169.254` (metadados de nuvem), serviços internos ou o próprio banco. O risco existe a partir da primeira verificação executada; por isso a política abaixo é requisito da Fase 1, não evolução futura.
 

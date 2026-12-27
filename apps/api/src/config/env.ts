@@ -28,6 +28,8 @@ const envSchema = z.object({
   RATE_LIMIT_REGISTER_PER_HOUR: intFromEnv(5),
   RATE_LIMIT_PUBLIC_PER_MINUTE: intFromEnv(60),
   RATE_LIMIT_USER_PER_MINUTE: intFromEnv(120),
+  RATE_LIMIT_MONITOR_WRITE_PER_MINUTE: intFromEnv(20),
+  MAX_MONITORS_PER_USER: intFromEnv(20).pipe(z.number().max(100)),
 });
 
 export interface AppConfig {
@@ -45,6 +47,8 @@ export interface AppConfig {
     registerPerHour: number;
     publicPerMinute: number;
     userPerMinute: number;
+    monitorWritesPerMinute: number;
+    monitorsPerUser: number;
   };
 }
 
@@ -82,6 +86,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       registerPerHour: e.RATE_LIMIT_REGISTER_PER_HOUR,
       publicPerMinute: e.RATE_LIMIT_PUBLIC_PER_MINUTE,
       userPerMinute: e.RATE_LIMIT_USER_PER_MINUTE,
+      monitorWritesPerMinute: e.RATE_LIMIT_MONITOR_WRITE_PER_MINUTE,
+      monitorsPerUser: e.MAX_MONITORS_PER_USER,
     },
   };
 }

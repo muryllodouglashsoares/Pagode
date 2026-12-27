@@ -266,3 +266,131 @@
     opacity: 1;
   }
 }
+
+/* ── Variantes de botão, controles, selo, menu e modal ──────────────────── */
+a.btn {
+  text-decoration: none;
+}
+a.btn-primary {
+  color: var(--on-brand);
+}
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border-control);
+  color: var(--brand);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--sunken);
+}
+.btn-danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+.btn-icon {
+  width: 32px;
+  padding: 0;
+  color: var(--text);
+}
+.control {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+}
+.control[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--brand);
+}
+.check label {
+  font-weight: 400;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.badge-active {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.badge-paused {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.actions-menu {
+  position: relative;
+}
+.actions-menu .menu {
+  min-width: 184px;
+}
+a.menu-item {
+  color: var(--text);
+  font-weight: 400;
+  text-decoration: none;
+}
+a.menu-item:hover {
+  background: var(--sunken);
+}
+.menu-item-danger {
+  color: var(--danger);
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: rgb(20 10 31 / 0.5);
+}
+.dialog {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 420px);
+  padding: var(--space-5);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.dialog h2 {
+  font-size: var(--text-xl);
+}
+.dialog p {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.dialog .notice {
+  margin: 0;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

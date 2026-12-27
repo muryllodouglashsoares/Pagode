@@ -23,6 +23,10 @@
 | DT-14 | Bibliotecas auxiliares | Aguardando aprovação |
 | DT-15 | Ferramentas de build e empacotamento do Electron | Aguardando aprovação |
 | DT-16 | Datas em UTC (`timestamptz`) e e-mail normalizado sem `citext` | Proposta |
+| DT-17 | Fase 2 não cria colunas de agendamento nem de resultado; status é derivado | Implementada |
+| DT-18 | IPv6 por lista de permissão (`2000::/3`); endereços mapeados e NAT64 são recusados, mesmo quando o IPv4 embutido é público | Implementada |
+| DT-19 | Nome que não resolve no cadastro é aceito; a execução valida de novo | Implementada |
+| DT-20 | Lista de monitores sem paginação: a cota é limitada a 100 por usuário | Implementada |
 
 ## 2. Detalhe das decisões
 

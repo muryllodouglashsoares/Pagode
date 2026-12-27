@@ -6,7 +6,8 @@
   "description": "Schemas zod, tipos e constantes compartilhados entre API e desktop (DT-02). Pacote consumido como código-fonte.",
   "exports": {
     ".": "./src/index.ts",
-    "./errors": "./src/errors.ts"
+    "./errors": "./src/errors.ts",
+    "./monitor-constants": "./src/monitor-constants.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

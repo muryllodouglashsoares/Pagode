@@ -4,6 +4,8 @@ import { AppShell } from './shell/AppShell';
 import { TitleBar } from './shell/TitleBar';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MonitorDetailPage } from './pages/MonitorDetailPage';
+import { MonitorFormPage } from './pages/MonitorFormPage';
 import { MonitorsPage } from './pages/MonitorsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -52,6 +54,9 @@ export function App() {
           <Route element={<RequireAuth />}>
             <Route index element={<HomePage />} />
             <Route path="/monitors" element={<MonitorsPage />} />
+            <Route path="/monitors/new" element={<MonitorFormPage />} />
+            <Route path="/monitors/:id" element={<MonitorDetailPage />} />
+            <Route path="/monitors/:id/edit" element={<MonitorFormPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

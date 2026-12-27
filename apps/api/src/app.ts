@@ -16,6 +16,12 @@ import { AuthService } from './modules/auth/auth.service';
 import { ACCESS_TOKEN_TTL_SECONDS } from './modules/auth/auth.constants';
 import { LoginThrottle } from './modules/auth/login-throttle';
 import { healthRoutes } from './modules/health/health.routes';
+import { systemResolver } from './modules/monitors/destination-policy';
+import type { HostResolver } from './modules/monitors/destination-policy';
+import { createMonitorsHandlers } from './modules/monitors/monitors.handlers';
+import { MonitorsRepository } from './modules/monitors/monitors.repository';
+import { monitorsRoutes } from './modules/monitors/monitors.routes';
+import { MonitorsService } from './modules/monitors/monitors.service';
 import { createUsersHandlers } from './modules/users/users.handlers';
 import { UsersRepository } from './modules/users/users.repository';
 import { usersRoutes } from './modules/users/users.routes';
@@ -31,6 +37,8 @@ export interface BuildAppDeps {
   prisma: Db;
   clock?: Clock;
   hasher?: PasswordHasher;
+  /** Resolução DNS usada pela política de destino (injetável nos testes). */
+  resolveHost?: HostResolver;
   /** Destino dos logs (testes capturam para checar mascaramento). */
   logStream?: Writable;
 }
@@ -115,6 +123,15 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   const authHandlers = createAuthHandlers(authService);
   const usersHandlers = createUsersHandlers(new UsersService(new UsersRepository(prisma)));
 
+  const monitorsHandlers = createMonitorsHandlers(
+    new MonitorsService(
+      new MonitorsRepository(prisma),
+      config.limits.monitorsPerUser,
+      deps.resolveHost ?? systemResolver,
+      clock,
+    ),
+  );
+
   await app.register(authGuard, { authService });
 
   // ── rotas sem limite e sem autenticação ──
@@ -147,6 +164,11 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
     });
     await scope.register(authProtectedRoutes, { prefix: '/v1/auth', handlers: authHandlers });
     await scope.register(usersRoutes, { prefix: '/v1', handlers: usersHandlers });
+    await scope.register(monitorsRoutes, {
+      prefix: '/v1/monitors',
+      handlers: monitorsHandlers,
+      writesPerMinute: config.limits.monitorWritesPerMinute,
+    });
   });
 
   return app;

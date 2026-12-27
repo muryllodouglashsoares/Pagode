@@ -145,6 +145,11 @@ Um novo pedido invalida os anteriores do mesmo usuário (somente o mais recente 
 
 ### 3.4 `monitors`
 
+> **Implementado na Fase 2** (migração `20261226120000_add_monitors`): todas as colunas abaixo, **exceto**
+> `status`, `last_checked_at`, `last_latency_ms`, `next_run_at`, `lease_until` e `lease_owner`, e o índice
+> parcial do scheduler, que entram com o motor de verificações (Fase 3). Até lá o status é derivado de
+> `is_paused` (`PENDING` ou `PAUSED`). Detalhes em [`monitors.md`](monitors.md).
+
 | Coluna | Tipo | Regras |
 |---|---|---|
 | `id` | `uuid` | PK |

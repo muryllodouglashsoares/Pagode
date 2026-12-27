@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { monitorListResponseSchema, monitorResponseSchema } from '@pagode/contracts';
+import type { Monitor } from '@pagode/contracts';
 import { ApiClient } from '../../src/main/api-client';
 import { SessionManager } from '../../src/main/session-manager';
 import { MemoryStore } from '../helpers';
@@ -240,5 +242,64 @@ describe('desktop ↔ API real', () => {
       ok: true,
       data: { user: { email: u.email } },
     });
+  });
+});
+
+describe('monitores de ponta a ponta (desktop → API → banco)', () => {
+  it('cadastra, lista, edita, pausa, reativa, exclui e isola por usuário', async () => {
+    await startApi();
+    try {
+      const owner = makeManager();
+      const other = makeManager();
+      expect((await owner.sm.register(newUser())).ok).toBe(true);
+      expect((await other.sm.register(newUser())).ok).toBe(true);
+      const send = (
+        sm: SessionManager,
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+        path: string,
+        body?: unknown,
+        schema: typeof monitorResponseSchema | typeof monitorListResponseSchema | null = null,
+      ) => sm.request({ method, path, body, schema: schema as never });
+      const one = async (...args: Parameters<typeof send>) => {
+        const res = await send(args[0], args[1], args[2], args[3], monitorResponseSchema);
+        if (!res.ok) throw new Error(res.error.code);
+        return (res.data as { monitor: Monitor }).monitor;
+      };
+
+      const created = await one(owner.sm, 'POST', '/v1/monitors', {
+        name: 'Integração',
+        url: 'https://example.com/health',
+        authorizationConfirmed: true,
+      });
+      const path = `/v1/monitors/${created.id}`;
+      const listed = await send(
+        owner.sm,
+        'GET',
+        '/v1/monitors',
+        undefined,
+        monitorListResponseSchema,
+      );
+      expect(listed).toMatchObject({ ok: true, data: { total: 1 } });
+      expect((await one(owner.sm, 'PATCH', path, { name: 'Editado' })).name).toBe('Editado');
+      expect((await one(owner.sm, 'POST', `${path}/pause`)).status).toBe('PAUSED');
+      expect((await one(owner.sm, 'POST', `${path}/resume`)).status).toBe('PENDING');
+
+      expect(await send(other.sm, 'DELETE', path)).toMatchObject({
+        ok: false,
+        error: { code: 'NOT_FOUND' },
+      });
+
+      // Persistência: a API reinicia e o monitor continua lá.
+      await stopApi();
+      await startApi();
+      expect((await one(owner.sm, 'GET', path)).name).toBe('Editado');
+      expect((await send(owner.sm, 'DELETE', path)).ok).toBe(true);
+      expect(await send(owner.sm, 'GET', path)).toMatchObject({
+        ok: false,
+        error: { code: 'NOT_FOUND' },
+      });
+    } finally {
+      await stopApi();
+    }
   });
 });

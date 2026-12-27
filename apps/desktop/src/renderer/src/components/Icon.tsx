@@ -52,6 +52,10 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
+  pause: <path d="M9 5v14M15 5v14" />,
+  play: <path d="M7 5l12 7-12 7z" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
 };
 
 export type IconName = keyof typeof paths;

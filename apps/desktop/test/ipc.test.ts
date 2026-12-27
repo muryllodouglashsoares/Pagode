@@ -121,6 +121,13 @@ describe('IPC validado e restrito', () => {
       'auth:logout',
       'auth:register',
       'connection:get-state',
+      'monitors:create',
+      'monitors:delete',
+      'monitors:get',
+      'monitors:list',
+      'monitors:pause',
+      'monitors:resume',
+      'monitors:update',
     ]);
   });
 });

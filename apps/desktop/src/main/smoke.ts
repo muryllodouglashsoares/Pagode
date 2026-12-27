@@ -95,7 +95,7 @@ export async function runSmoke(win: BrowserWindow, opts: { apiUrl: string }): Pr
     );
     check(
       'window.pagode tem só os métodos nomeados',
-      JSON.stringify(page.pagodeKeys) === '["app","auth","connection"]' &&
+      JSON.stringify(page.pagodeKeys) === '["app","auth","connection","monitors"]' &&
         JSON.stringify(
           Object.entries(page.subKeys as Record<string, string[]>).sort(([a], [b]) =>
             a.localeCompare(b),
@@ -105,6 +105,7 @@ export async function runSmoke(win: BrowserWindow, opts: { apiUrl: string }): Pr
             ['app', ['getInfo']],
             ['auth', ['getSession', 'login', 'logout', 'register']],
             ['connection', ['getState', 'onChange']],
+            ['monitors', ['create', 'delete', 'get', 'list', 'pause', 'resume', 'update']],
           ]),
       page.subKeys,
     );
@@ -220,8 +221,79 @@ export async function runSmoke(win: BrowserWindow, opts: { apiUrl: string }): Pr
       await shot('05-inicio-escuro');
       nativeTheme.themeSource = 'light';
       await click('a[href="#/monitors"]');
-      check('navegação: estado vazio de Monitores', await waitFor('.empty-state'));
+      check('navegação: estado vazio de Monitores', await waitFor('.state-panel a.btn'));
       await shot('06-monitores-vazio');
+
+      // ── Monitores: cadastro → detalhes → lista → menu → pausa → edição → exclusão ──
+      const byLabel = async (label: string, value: string) => {
+        const id = await run<string>(
+          `[...document.querySelectorAll('label')].find((l) => l.textContent === ${JSON.stringify(label)}).htmlFor`,
+        );
+        await setValue(`[id="${id}"]`, value);
+      };
+      const button = (label: string) =>
+        run(
+          `[...document.querySelectorAll('button, [role="menuitem"]')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); true`,
+        );
+      const sees = async (value: string) => {
+        for (let i = 0; i < 50; i++) {
+          if (await run<boolean>(`document.body.innerText.includes(${JSON.stringify(value)})`))
+            return true;
+          await sleep(100);
+        }
+        return false;
+      };
+
+      await click('.state-panel a.btn');
+      await waitFor('[data-testid="monitor-form"]');
+      await byLabel('Nome do monitor', 'API de pedidos');
+      await byLabel('URL', 'http://127.0.0.1/');
+      await click('[data-testid="monitor-form"] input[type="checkbox"]:not(:checked)');
+      await button('Criar monitor');
+      check('monitor: destino privado recusado', await sees('não pode ser monitorado'));
+      await shot('09-monitor-novo-erro');
+      await byLabel('URL', 'https://example.com/health');
+      await run(
+        `[...document.querySelectorAll('input[type="checkbox"]')].forEach((c) => c.checked || c.click()); true`,
+      );
+      await button('Criar monitor');
+      check('monitor: criado e detalhado', await sees('Aguardando a primeira verificação'));
+      await shot('10-monitor-detalhes');
+      await click('.back-link');
+      check('monitor: aparece na lista', await waitFor('.monitor-table'));
+      await shot('11-monitores-lista');
+      const size = win.getSize() as [number, number];
+      win.setSize(880, 600);
+      await sleep(300);
+      check(
+        'monitor: lista cabe na janela mínima',
+        await run<boolean>(
+          `(() => { const c = document.querySelector('.content'); return c.scrollWidth <= c.clientWidth; })()`,
+        ),
+      );
+      await shot('11b-monitores-janela-minima');
+      win.setSize(...size);
+      await click('.actions-menu button');
+      await shot('12-monitores-menu');
+      await button('Pausar');
+      check('monitor: pausado', await sees('Monitor pausado.'));
+      nativeTheme.themeSource = 'dark';
+      await sleep(200);
+      await shot('13-monitores-pausado-escuro');
+      nativeTheme.themeSource = 'light';
+      await click('.actions-menu button');
+      await click('[role="menu"] a[href$="/edit"]');
+      await waitFor('[data-testid="monitor-form"]');
+      await byLabel('Nome do monitor', 'API de pedidos v2');
+      await shot('14-monitor-editar');
+      await button('Salvar alterações');
+      check('monitor: editado', await sees('Alterações salvas.'));
+      await button('Excluir');
+      check('monitor: confirmação de exclusão', await waitFor('[role="alertdialog"]'));
+      await shot('15-monitor-excluir');
+      await button('Excluir monitor');
+      check('monitor: excluído', await sees('Nenhum monitor ainda'));
+      await click('a[href="#/monitors"]');
       await click('[data-testid="user-menu-button"]');
       check(
         'menu do usuário mostra nome e e-mail',

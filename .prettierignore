@@ -6,3 +6,10 @@ pnpm-lock.yaml
 apps/api/src/generated
 apps/api/prisma/migrations
 docs
+# Cópias na raiz de arquivos de docs/ (a versão mantida é a de docs/).
+/architecture.md
+/data-model.md
+/functional-requirements.md
+/product-scope.md
+/security.md
+/technical-decisions.md

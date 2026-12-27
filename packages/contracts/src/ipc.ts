@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { loginInputSchema, registerInputSchema } from './auth';
 import type { LoginInput, RegisterInput, UserSession } from './auth';
 import type { Result } from './result';
+import { createMonitorSchema, monitorIdSchema, updateMonitorSchema } from './monitor';
+import type { CreateMonitorInput, Monitor, MonitorList, UpdateMonitorInput } from './monitor';
 
 /**
  * Único lugar onde nomes de canal existem. O preload só usa estas constantes
@@ -13,6 +15,13 @@ export const IPC_CHANNELS = {
   authLogout: 'auth:logout',
   authGetSession: 'auth:get-session',
   appGetInfo: 'app:get-info',
+  monitorsList: 'monitors:list',
+  monitorsGet: 'monitors:get',
+  monitorsCreate: 'monitors:create',
+  monitorsUpdate: 'monitors:update',
+  monitorsDelete: 'monitors:delete',
+  monitorsPause: 'monitors:pause',
+  monitorsResume: 'monitors:resume',
   connectionGetState: 'connection:get-state',
   /** Evento main → renderer. Único evento permitido. */
   connectionChanged: 'connection:changed',
@@ -30,6 +39,13 @@ export const IPC_ARGS_SCHEMAS = {
   [IPC_CHANNELS.authLogout]: z.tuple([]),
   [IPC_CHANNELS.authGetSession]: z.tuple([]),
   [IPC_CHANNELS.appGetInfo]: z.tuple([]),
+  [IPC_CHANNELS.monitorsList]: z.tuple([]),
+  [IPC_CHANNELS.monitorsGet]: z.tuple([monitorIdSchema]),
+  [IPC_CHANNELS.monitorsCreate]: z.tuple([createMonitorSchema]),
+  [IPC_CHANNELS.monitorsUpdate]: z.tuple([monitorIdSchema, updateMonitorSchema]),
+  [IPC_CHANNELS.monitorsDelete]: z.tuple([monitorIdSchema]),
+  [IPC_CHANNELS.monitorsPause]: z.tuple([monitorIdSchema]),
+  [IPC_CHANNELS.monitorsResume]: z.tuple([monitorIdSchema]),
   [IPC_CHANNELS.connectionGetState]: z.tuple([]),
 } as const satisfies Record<IpcInvokeChannel, z.ZodType>;
 
@@ -58,6 +74,15 @@ export interface PagodeApi {
   app: {
     getInfo(): Promise<Result<AppInfo>>;
   };
+  monitors: {
+    list(): Promise<Result<MonitorList>>;
+    get(id: string): Promise<Result<Monitor>>;
+    create(input: CreateMonitorInput): Promise<Result<Monitor>>;
+    update(id: string, input: UpdateMonitorInput): Promise<Result<Monitor>>;
+    delete(id: string): Promise<Result<void>>;
+    pause(id: string): Promise<Result<Monitor>>;
+    resume(id: string): Promise<Result<Monitor>>;
+  };
   connection: {
     getState(): Promise<Result<ConnectionState>>;
     /** Retorna a função que cancela a assinatura. */
@@ -69,6 +94,7 @@ export interface PagodeApi {
 export const PAGODE_API_SHAPE = {
   auth: ['register', 'login', 'logout', 'getSession'],
   app: ['getInfo'],
+  monitors: ['list', 'get', 'create', 'update', 'delete', 'pause', 'resume'],
   connection: ['getState', 'onChange'],
 } as const;
 

@@ -37,6 +37,8 @@ export interface AuthContextValue {
   login(input: LoginInput): Promise<Result<UserSession>>;
   register(input: RegisterInput): Promise<Result<UserSession>>;
   logout(): Promise<void>;
+  /** Se o erro significa que a sessão acabou, volta ao login e devolve `true`. */
+  endIfSessionError(error: IpcError): boolean;
   retry(): void;
 }
 
@@ -133,9 +135,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await pagode().auth.logout();
         setState({ status: 'unauthenticated', notice: null });
       },
+      endIfSessionError(error) {
+        if (!isSessionEnded(error.code)) return false;
+        applyError(error);
+        return true;
+      },
       retry: () => setAttempt((n) => n + 1),
     }),
-    [state, secureStorage, enter],
+    [state, secureStorage, enter, applyError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
