@@ -27,6 +27,7 @@
 | DT-18 | IPv6 por lista de permissão (`2000::/3`); endereços mapeados e NAT64 são recusados, mesmo quando o IPv4 embutido é público | Implementada |
 | DT-19 | Nome que não resolve no cadastro é aceito; a execução valida de novo | Implementada |
 | DT-20 | Lista de monitores sem paginação: a cota é limitada a 100 por usuário | Implementada |
+| DT-21 | Produção em Render (API) e Neon (banco); migrações no Pre-Deploy; health check contínuo em `/health`, com o banco conferido na subida (`deploy.md`) | Implementada |
 
 ## 2. Detalhe das decisões
 

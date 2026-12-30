@@ -7,23 +7,44 @@ import { sendProblem } from '../shared/http/problem';
 
 const DB_UNAVAILABLE_CODES = new Set([
   'ECONNREFUSED',
+  'ECONNRESET',
   'ETIMEDOUT',
   'ENOTFOUND',
+  'EAI_AGAIN',
+  '53300', // conexões demais
   '57P01',
+  '57P02',
   '57P03',
+  '08000',
+  '08001',
+  '08003',
+  '08006',
+  '08P01', // o pooler não consegue falar com o banco
   'P1001',
   'P1002',
   'P1017',
+  'P2024',
 ]);
+
+/** Falhas do `pg` que chegam sem código. */
+const DB_UNAVAILABLE_MESSAGES =
+  /timeout exceeded when trying to connect|Connection terminated|Query read timeout/;
 
 export function isDatabaseUnavailable(error: unknown): boolean {
   const seen = new Set<unknown>();
-  let cur: unknown = error;
-  while (cur && typeof cur === 'object' && !seen.has(cur)) {
+  const queue: unknown[] = [error];
+  while (queue.length > 0) {
+    const cur = queue.pop();
+    if (!cur || typeof cur !== 'object' || seen.has(cur)) continue;
     seen.add(cur);
-    const code = (cur as { code?: unknown }).code;
-    if (typeof code === 'string' && DB_UNAVAILABLE_CODES.has(code)) return true;
-    cur = (cur as { cause?: unknown }).cause;
+    const e = cur as Record<string, unknown>;
+    for (const code of [e.code, e.originalCode]) {
+      if (typeof code === 'string' && DB_UNAVAILABLE_CODES.has(code)) return true;
+    }
+    if (typeof e.message === 'string' && DB_UNAVAILABLE_MESSAGES.test(e.message)) return true;
+    // O driver adapter do Prisma 7 guarda o erro original em `meta.driverAdapterError.cause`.
+    const meta = e.meta as { driverAdapterError?: unknown } | undefined;
+    queue.push(e.cause, meta?.driverAdapterError);
   }
   return false;
 }

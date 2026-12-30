@@ -13,6 +13,8 @@
     "dev:api": "pnpm --filter @pagode/api dev",
     "dev:desktop": "pnpm --filter @pagode/desktop dev",
     "build": "pnpm -r --workspace-concurrency=1 run build",
+    "build:api": "pnpm --filter @pagode/api build",
+    "build:desktop:prod": "node scripts/build-desktop-prod.mjs",
     "start:api": "pnpm --filter @pagode/api start",
     "start:desktop": "pnpm --filter @pagode/desktop start",
     "db:migrate": "pnpm --filter @pagode/api db:migrate",

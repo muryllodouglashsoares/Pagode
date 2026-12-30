@@ -248,7 +248,7 @@ Hostnames bloqueados antes mesmo da resolução: `localhost`, `*.localhost`, `*.
 - Schemas estritos (campos extras rejeitados), saída serializada por schema.
 - Rate limit por IP nas rotas públicas e por usuário nas autenticadas (valores em `product-scope.md` §11); `429` com `Retry-After`.
 - Consultas somente via Prisma parametrizado; `$queryRaw` com parâmetros ligados, nunca concatenação.
-- `trustProxy` configurado apenas quando houver proxy reverso conhecido, para que o IP do rate limit seja o real.
+- `trustProxy` configurado apenas quando houver proxy reverso conhecido, para que o IP do rate limit seja o real. É um número de saltos, aceitos só se a conexão imediata vier da rede interna; `true` é recusado em produção (`deploy.md`).
 - HTTPS terminado no proxy/balanceador em produção; HSTS ativo.
 - Erros nunca incluem pilha em produção.
 

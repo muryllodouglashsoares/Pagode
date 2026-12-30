@@ -115,7 +115,8 @@ export const listMonitorsQuerySchema = z.strictObject({
   state: z.enum(MONITOR_STATE_FILTERS).default('all'),
 });
 
-export const monitorSchema = z.strictObject({
+/** Resposta da API: tolera (e descarta) campos novos, para não quebrar apps já instalados. */
+export const monitorSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   url: z.string(),

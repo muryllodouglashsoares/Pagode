@@ -31,6 +31,10 @@ pnpm dev:desktop        # terminal 2 — abre o app Electron
 | `pnpm smoke:desktop`                    | abre o Electron **real** e confere o hardening (`PAGODE_SMOKE_E2E=1` + API de pé: fluxo completo) |
 | `pnpm db:migrate:dev`                   | cria nova migração em desenvolvimento                                                             |
 
+## Produção
+
+Neon + Render, atualizações e build do desktop: [`docs/deploy.md`](docs/deploy.md).
+
 ## Estrutura
 
 ```

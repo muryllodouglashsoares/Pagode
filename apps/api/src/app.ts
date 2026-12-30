@@ -5,6 +5,8 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance } from 'fastify';
 import type { AppConfig } from './config/env';
+import { requireClientVersion } from './plugins/client-version';
+import { trustHops } from './plugins/trust-proxy';
 import { authGuard } from './plugins/auth-guard';
 import { errors } from './plugins/errors';
 import { jwt } from './plugins/jwt';
@@ -75,7 +77,8 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
     genReqId: () => randomUUID(),
     requestIdHeader: false,
     bodyLimit: 64 * 1024, // 64 KB (product-scope.md §11)
-    trustProxy: config.trustProxy,
+    trustProxy:
+      typeof config.trustProxy === 'number' ? trustHops(config.trustProxy) : config.trustProxy,
   });
 
   // Só `application/json` é aceito em corpos (security.md §10); o Fastify vem com `text/plain` por padrão.
@@ -96,6 +99,7 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
       : false,
   });
   await app.register(errors);
+  if (config.minClientVersion) requireClientVersion(app, config.minClientVersion);
   await app.register(jwt, {
     secret: config.jwtSecret,
     accessTokenTtlSeconds: ACCESS_TOKEN_TTL_SECONDS,

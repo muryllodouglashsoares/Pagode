@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Segredos descartáveis, gerados a cada execução.
+      - run: pnpm setup:env
+      - run: docker compose up -d --wait postgres
+      - name: Formatação, lint, typecheck, build e testes
+        run: pnpm check
+      - name: Migrações aplicam do zero
+        run: pnpm db:migrate
+      - name: Schema sem migração pendente
+        run: |
+          set -a && . ./.env && set +a
+          docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+            -c 'CREATE DATABASE pagode_shadow OWNER pagode_migrator'
+          SHADOW_DATABASE_URL="${MIGRATION_DATABASE_URL%/*}/pagode_shadow" \
+            pnpm --filter @pagode/api exec prisma migrate diff \
+            --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code

@@ -8,7 +8,7 @@
     "predev": "prisma generate",
     "build": "tsup",
     "prebuild": "prisma generate",
-    "start": "node --env-file=../../.env dist/server.js",
+    "start": "node --env-file-if-exists=../../.env dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "pretypecheck": "prisma generate",
     "test": "vitest run",

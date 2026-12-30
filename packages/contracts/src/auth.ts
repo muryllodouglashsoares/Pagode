@@ -70,7 +70,9 @@ export const refreshInputSchema = z.strictObject({
   refreshToken: z.string().regex(REFRESH_TOKEN_PATTERN, { error: 'Token inválido.' }),
 });
 
-export const publicUserSchema = z.strictObject({
+// Respostas da API usam `z.object`: campos desconhecidos são descartados, então um app
+// instalado continua funcionando quando uma API mais nova acrescenta campos.
+export const publicUserSchema = z.object({
   id: z.uuid(),
   email: z.string(),
   displayName: z.string(),

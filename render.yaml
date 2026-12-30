@@ -1,0 +1,35 @@
+# Blueprint do Render (docs/deploy.md). Nenhum segredo neste arquivo.
+services:
+  - type: web
+    name: pagode-api
+    runtime: node
+    # A mesma região do banco no Neon (AWS US East / N. Virginia). Não muda depois de criado.
+    region: virginia
+    # Plano pago: o Pre-Deploy Command (migrações) não existe no plano gratuito.
+    plan: 0.5c-512mb
+    branch: main
+    # Só publica se o CI do GitHub passar.
+    autoDeployTrigger: checksPass
+    # `--prod=false`: o build e as migrações precisam das devDependencies (tsup, prisma).
+    buildCommand: pnpm install --frozen-lockfile --prod=false --filter "@pagode/api..." && pnpm --filter @pagode/api build
+    preDeployCommand: pnpm --filter @pagode/api db:migrate
+    # `node` direto para o processo receber o SIGTERM.
+    startCommand: node apps/api/dist/server.js
+    # A API só abre a porta depois de o banco responder. Não usar /ready aqui: a sonda a cada
+    # poucos segundos impede o Neon de suspender e reinicia a API quando o banco oscila.
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUST_PROXY
+        value: '3'
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

@@ -1,6 +1,8 @@
 import { buildApp } from './app';
 import { ConfigError, loadConfig } from './config/env';
-import { createPrismaClient } from './shared/db/client';
+import { createPrismaClient, waitForDatabase } from './shared/db/client';
+
+const SHUTDOWN_TIMEOUT_MS = 20_000;
 
 async function main(): Promise<void> {
   let config;
@@ -14,11 +16,16 @@ async function main(): Promise<void> {
     throw error;
   }
 
-  const prisma = createPrismaClient(config.databaseUrl);
+  const prisma = createPrismaClient(config.databaseUrl, config.databasePoolMax);
   const app = await buildApp({ config, prisma });
 
   const shutdown = async (signal: string): Promise<void> => {
     app.log.info({ signal }, 'encerrando');
+    // Teto abaixo dos 30 s que o Render espera antes de matar o processo.
+    setTimeout(() => {
+      app.log.error('encerramento excedeu o prazo');
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS).unref();
     try {
       await app.close();
       await prisma.$disconnect();
@@ -31,6 +38,8 @@ async function main(): Promise<void> {
   process.once('SIGINT', () => void shutdown('SIGINT'));
   process.once('SIGTERM', () => void shutdown('SIGTERM'));
 
+  // Sem banco, a instância nova não entra no ar e o deploy mantém a versão anterior.
+  await waitForDatabase(prisma);
   await app.listen({ host: config.host, port: config.port });
 }
 
