@@ -7,7 +7,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const migrationUrl = process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL ?? '';
 // Migrações usam trava de sessão, que o pooler (PgBouncer) do Neon não garante.
-if (/@[^/]*-pooler\./.test(migrationUrl)) {
+// `prisma generate` (build) não acessa o banco: a trava vale só para comandos de migração.
+if (process.argv.includes('migrate') && /@[^/]*-pooler\./.test(migrationUrl)) {
   throw new Error('MIGRATION_DATABASE_URL deve ser a conexão direta do Neon (host sem "-pooler").');
 }
 
