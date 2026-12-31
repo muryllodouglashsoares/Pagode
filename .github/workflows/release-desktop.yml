@@ -1,0 +1,132 @@
+# Gera o instalador Windows do desktop (docs/deploy.md §4).
+# Manual: só gera o artifact. Tag vX.Y.Z: também publica a GitHub Release.
+# Nenhum segredo de banco ou JWT é usado aqui.
+name: Release Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_VITE_API_URL: ${{ vars.PAGODE_API_URL }}
+
+jobs:
+  verify:
+    name: Validar configuração e código
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Tag confere com a versão
+        if: github.ref_type == 'tag'
+        run: node scripts/check-release-tag.mjs "$GITHUB_REF_NAME"
+      - name: URL da API de produção
+        run: |
+          if [ -z "$MAIN_VITE_API_URL" ]; then
+            echo "::error::Cadastre PAGODE_API_URL em Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+          node scripts/build-desktop-prod.mjs --check
+          curl --fail --silent --max-time 90 "${MAIN_VITE_API_URL%/}/health" > /dev/null ||
+            echo "::warning::A API não respondeu em /health. Confira PAGODE_API_URL."
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm --filter @pagode/contracts --filter @pagode/desktop run typecheck
+      - run: pnpm --filter @pagode/contracts test
+      # A integração com API e PostgreSQL é coberta pelo workflow CI.
+      - run: pnpm --filter @pagode/desktop exec vitest run --exclude 'test/integration/**'
+
+  package:
+    name: Instalador Windows x64
+    needs: verify
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      # Sem certificado de assinatura nesta etapa.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package:desktop
+      - name: Conferir conteúdo do pacote
+        run: pnpm --filter @pagode/desktop verify:package
+      - name: Instalar, abrir e desinstalar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json).version
+          $setup = Resolve-Path "apps/desktop/dist/Pagode-Setup-$version-x64.exe"
+          $dir = Join-Path $env:RUNNER_TEMP 'PagodeInstalado'
+          $exe = Join-Path $dir 'Pagode.exe'
+          $shortcuts = @(
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pagode.lnk'),
+            (Join-Path ([Environment]::GetFolderPath('Programs')) 'Pagode.lnk')
+          )
+
+          # /D precisa ser o último argumento e sem aspas.
+          $p = Start-Process $setup -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Instalação falhou: $($p.ExitCode)" }
+          if (-not (Test-Path $exe)) { throw 'Pagode.exe não foi instalado.' }
+          foreach ($s in $shortcuts) { if (-not (Test-Path $s)) { throw "Atalho ausente: $s" } }
+
+          node apps/desktop/scripts/smoke-packaged.mjs $exe
+          if ($LASTEXITCODE -ne 0) { throw 'O app instalado não abriu corretamente.' }
+
+          Start-Process (Join-Path $dir 'Uninstall Pagode.exe') -ArgumentList '/S' -Wait
+          # O desinstalador continua em um processo filho.
+          for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (Test-Path $exe) { throw 'A desinstalação não removeu o aplicativo.' }
+      - name: Checksum
+        shell: bash
+        run: |
+          cd apps/desktop/dist
+          sha256sum Pagode-Setup-*-x64.exe > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pagode-windows-x64
+          path: |
+            apps/desktop/dist/Pagode-Setup-*-x64.exe
+            apps/desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publicar GitHub Release
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Único job com escrita; não instala dependências nem executa código do projeto.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pagode-windows-x64
+      - run: sha256sum --check SHA256SUMS.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Pagode-Setup-*-x64.exe SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Pagode $GITHUB_REF_NAME"

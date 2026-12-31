@@ -29,11 +29,18 @@ pnpm dev:desktop        # terminal 2 — abre o app Electron
 | `pnpm build`                            | API (`apps/api/dist`) e desktop (`apps/desktop/out`)                                              |
 | `pnpm start:api` / `pnpm start:desktop` | executa os builds                                                                                 |
 | `pnpm smoke:desktop`                    | abre o Electron **real** e confere o hardening (`PAGODE_SMOKE_E2E=1` + API de pé: fluxo completo) |
+| `pnpm package:desktop`                  | gera o instalador Windows (exige `MAIN_VITE_API_URL` HTTPS)                                       |
 | `pnpm db:migrate:dev`                   | cria nova migração em desenvolvimento                                                             |
 
 ## Produção
 
 Neon + Render, atualizações e build do desktop: [`docs/deploy.md`](docs/deploy.md).
+
+## Instalador Windows
+
+No GitHub: **Actions → Release Desktop → Run workflow** (ou publique uma tag `vX.Y.Z` para criar
+uma Release). Antes, cadastre a variável `PAGODE_API_URL`. Passo a passo em
+[`docs/deploy.md`](docs/deploy.md).
 
 ## Estrutura
 

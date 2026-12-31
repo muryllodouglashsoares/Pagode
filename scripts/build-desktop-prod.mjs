@@ -29,6 +29,9 @@ if (url.username || url.password || url.search || url.hash) {
   fail('a URL não pode ter credenciais, query string ou fragmento.');
 }
 
+// `--check`: só valida a URL (usado pelo workflow antes de instalar e compilar).
+if (process.argv.includes('--check')) process.exit(0);
+
 console.warn(`API embutida no build: ${url.origin}${url.pathname}`);
 const result = spawnSync('pnpm --filter @pagode/desktop build', {
   cwd: root,

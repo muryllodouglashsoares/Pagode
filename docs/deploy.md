@@ -81,6 +81,8 @@ fim do mês) e reiniciaria a API quando o problema é o banco. Use `/ready` no s
 
 ## 4. Desktop
 
+### Executar a partir do código
+
 ```bash
 pnpm install
 # macOS/Linux
@@ -98,8 +100,66 @@ Em desenvolvimento nada muda: `pnpm dev:api` e `pnpm dev:desktop` usam o `.env` 
 Teste: crie uma conta, crie um monitor, feche e reabra o app (a sessão deve continuar), saia e
 entre de novo. O indicador deve mostrar **Conectado**.
 
-**Ainda não há instalador.** O build acima roda a partir do código. Gerar `.exe`/`.dmg`
-assinado é a etapa de empacotamento (DT-15, Fase 9 do roadmap).
+### Instalador Windows (GitHub Actions)
+
+O workflow **Release Desktop** (`.github/workflows/release-desktop.yml`) gera um instalador NSIS
+x64. Quem instala não precisa de Node.js nem de pnpm.
+
+**Configurar uma vez**
+
+1. Em **Settings → Secrets and variables → Actions → Variables → New repository variable**, crie
+   `PAGODE_API_URL` com a URL HTTPS pública da API no Render (sem barra no final). É uma
+   *Variable*, não um *Secret*: ela fica visível dentro do app.
+2. Em **Settings → Actions → General**, mantenha o Actions habilitado e permita as actions
+   `actions/*` e `pnpm/action-setup`. A permissão padrão do token pode ficar somente leitura:
+   o job de publicação pede `contents: write` sozinho. Em uma organização, a política dela pode
+   impedir isso.
+3. Releases não precisam de segredo nenhum. Recomendado: em **Settings → Rules → Rulesets**,
+   restrinja quem pode criar tags `v*`.
+
+O workflow precisa estar na branch padrão para o botão **Run workflow** aparecer.
+
+**Gerar um instalador manualmente**
+
+**Actions → Release Desktop → Run workflow**. Ao terminar, baixe o artifact
+`pagode-windows-x64` no rodapé da execução (zip com o `.exe` e o `SHA256SUMS.txt`, guardado por
+30 dias). Nenhuma Release é criada.
+
+**Publicar uma versão oficial**
+
+1. Atualize `version` em `apps/desktop/package.json` (formato `X.Y.Z`) e faça o merge em `main`
+   com o CI verde.
+2. Crie a tag no commit de `main`: `git tag v0.1.0 && git push origin v0.1.0`.
+3. Acompanhe em **Actions** e baixe o instalador em **Releases**.
+
+A tag precisa ser exatamente `v` + a versão do app; caso contrário o workflow para antes de
+compilar. A mesma versão aparece no nome do arquivo e dentro do app. Pré-lançamentos
+(`-beta`) não são aceitos, porque `MIN_CLIENT_VERSION` só entende `X.Y.Z`. Uma Release
+existente não é sobrescrita: para corrigir, publique uma versão nova.
+
+**O que o workflow confere:** tag, URL, lint, typecheck, testes (a integração com banco fica no
+CI), conteúdo do pacote, ausência de `.env` e credenciais, URL embutida, *fuses* e, no runner
+Windows, instalar, abrir a tela de login e desinstalar.
+
+**Gerar localmente (no Windows, PowerShell)**
+
+```powershell
+pnpm install --frozen-lockfile
+$env:MAIN_VITE_API_URL="https://SEU-SERVICO.onrender.com"
+pnpm package:desktop
+pnpm --filter @pagode/desktop verify:package
+```
+
+O resultado fica em `apps/desktop/dist/Pagode-Setup-<versão>-x64.exe`. Em Linux ou macOS o mesmo
+comando depende do Wine com suporte a 32 bits; prefira o workflow.
+
+**Limitações**
+
+- O instalador **não é assinado**: o Windows SmartScreen avisa ("Mais informações → Executar
+  assim mesmo"). Distribua apenas pelo GitHub e compare o SHA-256 quando necessário.
+- Ícone: coloque `apps/desktop/resources/icon.ico`. Sem ele é usado o ícone do Electron.
+- Sem atualização automática: instale a versão nova por cima.
+- Desinstalar mantém os dados do usuário em `%APPDATA%\Pagode`.
 
 ## 5. Atualizações futuras
 

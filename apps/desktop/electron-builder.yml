@@ -1,0 +1,52 @@
+# Empacotamento do desktop (DT-15). Uso: `pnpm package:desktop` na raiz (docs/deploy.md §4).
+# O appId identifica a instalação no Windows: não mude depois do primeiro lançamento.
+appId: app.pagode.desktop
+productName: Pagode
+
+directories:
+  output: dist
+  # Não use `build/`: o .gitignore ignora essa pasta e o ícone não seria versionado.
+  buildResources: resources
+
+# O Vite já embute todas as dependências em out/: nada de node_modules no pacote.
+files:
+  - out/**/*
+  - package.json
+  - '!**/node_modules/**'
+  - '!**/*.map'
+
+# Sem isto o nome interno seria "@pagode/desktop" (pasta de instalação e de dados).
+extraMetadata:
+  name: pagode
+  productName: Pagode
+
+asar: true
+npmRebuild: false
+# Sem publicação pelo electron-builder e sem atualização automática nesta etapa.
+publish: null
+
+# security.md §2.7
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  artifactName: Pagode-Setup-${version}-x64.${ext}
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Pagode
+  uninstallDisplayName: Pagode
+  # Desinstalar não apaga os dados do usuário.
+  deleteAppDataOnUninstall: false
+  installerLanguages: [pt_BR]
+  language: '1046'

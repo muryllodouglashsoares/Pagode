@@ -21,7 +21,7 @@
 | DT-12 | Erros `problem+json` na API e `Result<T>` no IPC | Proposta |
 | DT-13 | Isolamento por `user_id` no repository; RLS avaliado depois | Proposta |
 | DT-14 | Bibliotecas auxiliares | Aguardando aprovação |
-| DT-15 | Ferramentas de build e empacotamento do Electron | Aguardando aprovação |
+| DT-15 | Ferramentas de build e empacotamento do Electron | Implementada |
 | DT-16 | Datas em UTC (`timestamptz`) e e-mail normalizado sem `citext` | Proposta |
 
 ## 2. Detalhe das decisões
@@ -120,9 +120,10 @@
 
 Nenhuma é uma substituição de tecnologia da pilha obrigatória.
 
-### DT-15 — Build do Electron
+### DT-15 — Build e empacotamento do Electron
 
-- **Proposta:** `electron-vite` (integra Vite para main, preload e renderer) e `electron-builder` (empacotamento, assinatura, atualização).
+- **Decisão (implementada):** `electron-vite` compila; `electron-builder` empacota o instalador Windows x64 (NSIS), com *fuses* (`security.md` §2.7), distribuído pelo workflow Release Desktop.
+- **Consequências:** o pacote leva só `out/` e `package.json` (dependências já embutidas pelo Vite; uma dependência nativa ou externa no *main* exigiria rever `files`). O `appId` não deve mudar. Sem assinatura (P-07) e sem atualização automática nesta etapa.
 - **Alternativa:** configurar Vite manualmente para os três alvos (mais configuração para manter).
 
 ### DT-16 — Tempo e e-mail
