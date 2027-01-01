@@ -4,11 +4,12 @@
 
 ## 1. Visão geral
 
-O Pagode tem dois executáveis e um banco:
+O Pagode tem três executáveis e um banco:
 
 - **Desktop** (Electron + React): interface do usuário. Não fala com a internet nem com o banco; fala apenas com a API do Pagode, e somente através do processo principal.
-- **API** (Node.js + Fastify): autenticação, dados dos monitores e **execução das verificações** (módulo `scheduler`/`checker`).
-- **PostgreSQL**: única fonte de verdade, acessada pela API via Prisma.
+- **API** (Node.js + Fastify): autenticação, dados dos monitores e registro dos pedidos de verificação. Nunca faz a requisição ao endpoint monitorado.
+- **Worker** (Node.js): executa as verificações e grava os resultados ([`worker.md`](worker.md)). O scheduler é da Fase 4.
+- **PostgreSQL**: única fonte de verdade, acessada pela API e pelo worker via Prisma, e a interface entre os dois.
 
 ```mermaid
 flowchart LR
@@ -24,8 +25,7 @@ flowchart LR
 
   subgraph Backend["Backend (servidor)"]
     A["Fastify API<br/>/v1/*"]
-    W["Scheduler + Checker<br/>(mesmo processo no MVP)"]
-    A --- W
+    W["Worker<br/>(processo próprio)"]
   end
 
   DB[("PostgreSQL")]
@@ -43,9 +43,11 @@ flowchart LR
 pagode/
 ├─ apps/
 │  ├─ desktop/            # Electron: main, preload, renderer
-│  └─ api/                # Fastify + Prisma
+│  ├─ api/                # Fastify + Prisma
+│  └─ worker/             # motor de verificação HTTP
 ├─ packages/
-│  └─ contracts/          # schemas zod e tipos compartilhados (API <-> desktop)
+│  ├─ contracts/          # schemas zod e tipos compartilhados
+│  └─ net-policy/         # política de destino anti-SSRF (API e worker)
 ├─ docker/                # compose, init do banco
 ├─ docs/
 └─ docker-compose.yml
@@ -133,6 +135,8 @@ Regras:
 | `POST /v1/monitors/:id/pause`, `/resume` | Pausa / retoma | sim | 1 |
 | `GET /v1/monitors/:id/results` | Resultados paginados | sim | 1 |
 | `GET /v1/monitors/:id/summary` | Disponibilidade e latência | sim | 1 |
+| `POST /v1/monitors/:id/checks` | Pede uma verificação | sim | 3 |
+| `GET /v1/monitors/:id/checks/:checkId` | Estado e resultado do pedido | sim | 3 |
 | `GET /health`, `GET /ready` | Liveness / readiness | não | 1 |
 
 ## 5. Backend (Fastify)
@@ -171,7 +175,9 @@ Camadas por módulo: **rota** (HTTP, valida entrada/saída) → **service** (reg
 5. Service verifica autorização (recurso do usuário) e executa a regra.
 6. Handler de erro central converte para `problem+json`.
 
-### 5.3 Scheduler e checker
+### 5.3 Worker (Fase 3) e scheduler (Fase 4)
+
+Hoje o worker atende pedidos sob demanda; o fluxo e os módulos estão em [`worker.md`](worker.md). O diagrama e os pontos abaixo descrevem o **alvo da Fase 4**, ainda não implementado (o lease e o agendamento não existem).
 
 ```mermaid
 sequenceDiagram
@@ -201,7 +207,7 @@ sequenceDiagram
 Pontos-chave:
 
 - **Lease no próprio PostgreSQL** (`FOR UPDATE SKIP LOCKED` + `lease_until`): sem fila externa, seguro se houver mais de uma instância, e uma verificação interrompida volta a ser elegível quando o lease expira (RNF-04, RN-12). Ver DT-07.
-- O checker é um módulo separado, sem dependência de HTTP da API. Se o volume exigir, pode virar um processo próprio sem mudar contratos.
+- O checker já é um processo separado da API (`apps/worker`).
 - `nextRunAt = início da execução + intervalo`, com pequeno jitter para evitar rajadas sincronizadas.
 - Se o loop ficar mais de um intervalo atrasado, a execução perdida **não** é recuperada em série; registra-se um `UNKNOWN` e segue-se o ciclo normal.
 

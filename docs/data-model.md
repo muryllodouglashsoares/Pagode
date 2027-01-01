@@ -11,6 +11,7 @@ erDiagram
   USERS ||--o{ PASSWORD_RESET_REQUESTS : "solicita"
   USERS ||--o{ MONITORS : "é dono de"
   MONITORS ||--o{ CHECK_RESULTS : "gera"
+  MONITORS ||--o| CHECK_REQUESTS : "tem pedido"
 
   USERS {
     uuid id PK
@@ -90,6 +91,7 @@ erDiagram
 | `monitor_status` | `PENDING`, `UP`, `DEGRADED`, `DOWN`, `UNKNOWN`, `PAUSED` |
 | `check_outcome` | `UP`, `DEGRADED`, `DOWN`, `UNKNOWN` |
 | `failure_kind` | `DNS_FAILURE`, `CONNECTION_REFUSED`, `CONNECTION_RESET`, `TIMEOUT`, `TLS_ERROR`, `UNEXPECTED_STATUS`, `TOO_MANY_REDIRECTS`, `TARGET_NOT_ALLOWED`, `INTERNAL_ERROR` |
+| `check_request_status` | `PENDING`, `RUNNING`, `COMPLETED`, `CANCELLED`, `FAILED` |
 | `revoked_reason` (texto controlado) | `logout`, `password_reset`, `refresh_reuse`, `expired`, `admin` |
 
 Semântica em `product-scope.md` §10.
@@ -147,7 +149,7 @@ Um novo pedido invalida os anteriores do mesmo usuário (somente o mais recente 
 
 > **Implementado na Fase 2** (migração `20261226120000_add_monitors`): todas as colunas abaixo, **exceto**
 > `status`, `last_checked_at`, `last_latency_ms`, `next_run_at`, `lease_until` e `lease_owner`, e o índice
-> parcial do scheduler, que entram com o motor de verificações (Fase 3). Até lá o status é derivado de
+> parcial do scheduler, que entram com o scheduler (Fase 4). Até lá o status é derivado de
 > `is_paused` (`PENDING` ou `PAUSED`). Detalhes em [`monitors.md`](monitors.md).
 
 | Coluna | Tipo | Regras |
@@ -178,6 +180,9 @@ O limite de 20 monitores por usuário (RN-13) é verificado no service dentro de
 
 ### 3.5 `check_results`
 
+> **Implementada na Fase 3** (migração `20261231120000_add_check_results`), com `CHECK` de latência, status,
+> redirecionamentos e coerência entre `outcome` e `failure_kind`. A retenção abaixo ainda não existe (Fase 5).
+
 | Coluna | Tipo | Regras |
 |---|---|---|
 | `id` | `bigint` | PK, identidade |
@@ -197,7 +202,23 @@ Volume de referência: 20 monitores a 60 s por 30 dias ≈ 864 mil linhas por us
 
 Retenção: job diário apaga `started_at < now() - interval '30 days'` em lotes.
 
+### 3.6 `check_requests`
+
+Fronteira entre API e worker. Uma linha por monitor, reaproveitada a cada pedido.
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `monitor_id` | `uuid` | PK e FK → `monitors`, `ON DELETE CASCADE`; impede execuções simultâneas (RN-12) |
+| `id` | `uuid` | único; identifica o pedido atual |
+| `status` | `check_request_status` | |
+| `requested_at`, `started_at`, `finished_at` | `timestamptz` | |
+| `result_id` | `bigint` | FK → `check_results`, `ON DELETE SET NULL` |
+
+Índice `(status, requested_at)`. Reserva com `FOR UPDATE SKIP LOCKED`.
+
 ## 4. Consultas críticas
+
+As consultas 4.1 e 4.2 são o alvo da Fase 4. Na Fase 3, o resultado é gravado junto com a conclusão do pedido.
 
 ### 4.1 Reserva de monitores pelo scheduler
 
@@ -238,7 +259,7 @@ WHERE monitor_id = :id AND started_at >= now() - :janela;
 
 ## 5. Autorização no nível de dados
 
-1. Toda consulta de `monitors` e `check_results` inclui `user_id` (diretamente ou por junção). O repository não oferece método "buscar por id" sem usuário.
+1. Toda consulta da **API** a `monitors`, `check_requests` e `check_results` inclui `user_id` (diretamente ou por junção). O repository não oferece método "buscar por id" sem usuário. O worker é interno e atende pedidos cuja posse a API já conferiu.
 2. Recurso de outro usuário responde `404`, nunca `403`, para não confirmar sua existência.
 3. A API conecta com `pagode_app` (DML apenas). Migrações usam `pagode_migrator`.
 4. Row-Level Security no PostgreSQL como camada extra fica como melhoria avaliada na Fase 1 (DT-13). Não é exigida no MVP porque o isolamento por `user_id` no repository é testado.

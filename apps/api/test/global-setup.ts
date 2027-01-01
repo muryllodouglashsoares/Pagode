@@ -27,8 +27,12 @@ export default async function setup(): Promise<void> {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
-    await client.query('DROP TABLE IF EXISTS "monitors", "sessions", "users" CASCADE');
-    await client.query('DROP TYPE IF EXISTS "monitor_method"');
+    await client.query(
+      'DROP TABLE IF EXISTS "check_requests", "check_results", "monitors", "sessions", "users" CASCADE',
+    );
+    await client.query(
+      'DROP TYPE IF EXISTS "monitor_method", "check_outcome", "failure_kind", "check_request_status"',
+    );
     for (const name of migrations) {
       await client.query(readFileSync(resolve(dir, name, 'migration.sql'), 'utf8'));
     }

@@ -57,13 +57,8 @@ No cadastro e ao mudar a URL: normalização de IPv4 (decimal, hexadecimal, octa
 `.local`, `.internal`, `.home.arpa`; resolução DNS (3 s) reprovando o nome se **qualquer** endereço for bloqueado.
 Nome que não resolve é aceito.
 
-**Obrigatório na Fase 3, porque o cadastro não protege contra rebinding:**
-
-1. Chamar `resolveDestination` a cada execução; `UNRESOLVED` é falha de DNS, nunca "permitido".
-2. Conectar somente a um dos `addresses` devolvidos (`lookup` fixo no agente HTTP).
-3. Não seguir redirecionamentos automaticamente: resolver `Location`, revalidar cada salto, máximo 5.
-4. Não ler o corpo; limitar cabeçalhos e tempo total.
-5. Restringir a saída de rede na infraestrutura (firewall).
+A política está em `packages/net-policy`. O cadastro não protege contra rebinding: por isso o worker a
+reaplica em cada execução e redirecionamento ([`worker.md`](worker.md), `security.md` §8).
 
 ## 6. Banco
 

@@ -79,6 +79,22 @@ anterior continua no ar. O Render usa `/health` de forma contínua porque sondar
 poucos segundos impede o Neon de suspender (no plano gratuito, a cota mensal acabaria antes do
 fim do mês) e reiniciaria a API quando o problema é o banco. Use `/ready` no seu monitoramento.
 
+### Worker (opcional até haver uso)
+
+O `render.yaml` **não** cria o worker, para não gerar custo sem decisão sua. Para publicá-lo, crie
+**New → Background Worker** (confirme o preço do plano) na mesma região:
+
+| Campo | Valor |
+| --- | --- |
+| Build Command | `pnpm install --frozen-lockfile --prod=false --filter "@pagode/worker..." && pnpm --filter @pagode/worker build` |
+| Start Command | `node apps/worker/dist/main.js` |
+| Variáveis | `NODE_ENV=production`, `DATABASE_URL` (a mesma da API, pooled) |
+
+Publique a API primeiro: o Pre-Deploy dela aplica a migração das tabelas usadas pelo worker. Sem o worker,
+os pedidos de verificação vencem sem executar. Ele consulta o banco a cada 2 s, o que mantém o Neon ativo
+(ajuste `WORKER_POLL_INTERVAL_MS`). Antes de aceitar usuários externos, restrinja a saída de rede do worker
+(`security.md`, S-09 e S-10).
+
 ## 4. Desktop
 
 ### Executar a partir do código
@@ -198,4 +214,4 @@ Antes de uma migração que apaga ou transforma dados, crie um **branch** no Neo
 - Uma instância só: os limites de requisição e de login ficam em memória.
 - Backups: confira a janela de restauração do seu plano do Neon (curta no gratuito).
 - Cadastro aberto, sem verificação de e-mail, recuperação de senha nem exclusão de conta.
-- Os monitores ainda não são verificados (Fase 3).
+- Verificação só sob demanda; não há execução automática (Fase 4).

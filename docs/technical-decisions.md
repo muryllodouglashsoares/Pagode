@@ -116,7 +116,7 @@
 | Validação | `zod` | DT-02 |
 | Fastify | `fastify-type-provider-zod`, `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/jwt` | Validação tipada, cabeçalhos, limites, JWT |
 | Senha | `argon2` | DT-06 |
-| HTTP do checker | `undici` | Controle de `lookup`, redirecionamentos e cancelamento |
+| HTTP do checker | `node:http`/`node:https` (substitui `undici`, ver DT-17) | `lookup`, cancelamento e limite de cabeçalhos já vêm no Node |
 | E-mail | `nodemailer` | SMTP |
 | Logs | `pino` (nativo do Fastify) | Redação de campos |
 | Renderer | `@tanstack/react-query`, `react-router` | Estado de servidor e rotas |
@@ -135,6 +135,12 @@ Nenhuma é uma substituição de tecnologia da pilha obrigatória.
 
 - Todo horário em `timestamptz`/UTC e ISO 8601 na API.
 - E-mail normalizado na aplicação, com `CHECK` no banco.
+
+### DT-17 — Motor HTTP e acionamento sob demanda (Fase 3)
+
+- **Decisão:** `node:http`/`node:https` com `lookup` fixo; pedidos pela tabela `check_requests`, consumida por consulta periódica.
+- **Alternativas:** `undici` (dependência a mais sem necessidade); endpoint HTTP interno no worker (porta, segredo e pedidos perdidos em reinícios); `LISTEN/NOTIFY` (não funciona no pooler do Neon); Redis (sem demanda).
+- **Consequências:** até 2 s de espera para iniciar; o banco não fica ocioso.
 
 ## 3. Pendências que precisam de aprovação
 

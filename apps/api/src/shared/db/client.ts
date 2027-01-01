@@ -3,6 +3,19 @@ import { PrismaClient } from '../../generated/prisma/client';
 
 export type Db = PrismaClient;
 
+const LOCAL_DB_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Em produção, banco remoto só com TLS. */
+export function usesTlsOrIsLocal(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (LOCAL_DB_HOSTS.has(url.hostname)) return true;
+    return ['require', 'verify-ca', 'verify-full'].includes(url.searchParams.get('sslmode') ?? '');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * O `pg` trata `require` e `verify-ca` como `verify-full`, mas avisa que isso vai mudar.
  * Fixar `verify-full` mantém a verificação do certificado em versões futuras.

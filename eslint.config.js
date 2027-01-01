@@ -31,6 +31,7 @@ export default tseslint.config(
   {
     files: [
       'apps/api/**/*.ts',
+      'apps/worker/**/*.ts',
       'packages/**/*.ts',
       'apps/desktop/src/main/**/*.ts',
       'apps/desktop/src/preload/**/*.ts',

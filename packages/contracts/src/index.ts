@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './check';
 export * from './errors';
 export * from './http';
 export * from './ipc';

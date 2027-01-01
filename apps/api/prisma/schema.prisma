@@ -1,5 +1,5 @@
-// Identidade e autenticação (data-model.md §3.1 e §3.2) e monitores (§3.4).
-// Agendamento, resultados e recuperação de senha pertencem a fases posteriores.
+// Identidade e autenticação (data-model.md §3.1 e §3.2), monitores (§3.4) e verificações (§3.5 e §3.6).
+// Agendamento e recuperação de senha pertencem a fases posteriores.
 
 generator client {
   provider     = "prisma-client"
@@ -72,8 +72,81 @@ model Monitor {
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  results      CheckResult[]
+  checkRequest CheckRequest?
 
   @@index([userId, createdAt])
   @@map("monitors")
+}
+
+enum CheckOutcome {
+  UP
+  DEGRADED
+  DOWN
+  UNKNOWN
+
+  @@map("check_outcome")
+}
+
+enum FailureKind {
+  DNS_FAILURE
+  CONNECTION_REFUSED
+  CONNECTION_RESET
+  TIMEOUT
+  TLS_ERROR
+  UNEXPECTED_STATUS
+  TOO_MANY_REDIRECTS
+  TARGET_NOT_ALLOWED
+  INTERNAL_ERROR
+
+  @@map("failure_kind")
+}
+
+enum CheckRequestStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  CANCELLED
+  FAILED
+
+  @@map("check_request_status")
+}
+
+/// O dono é o do monitor: todo acesso passa por `monitor.userId`.
+model CheckResult {
+  id            BigInt       @id @default(autoincrement())
+  monitorId     String       @map("monitor_id") @db.Uuid
+  startedAt     DateTime     @map("started_at") @db.Timestamptz(6)
+  latencyMs     Int?         @map("latency_ms")
+  outcome       CheckOutcome
+  failureKind   FailureKind? @map("failure_kind")
+  httpStatus    Int?         @map("http_status") @db.SmallInt
+  redirectCount Int          @default(0) @map("redirect_count") @db.SmallInt
+  remoteIp      String?      @map("remote_ip") @db.Inet
+  errorDetail   String?      @map("error_detail") @db.VarChar(200)
+
+  monitor Monitor       @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  request CheckRequest?
+
+  @@index([monitorId, startedAt(sort: Desc)])
+  @@map("check_results")
+}
+
+/// Pedido sob demanda entre API e worker. Uma linha por monitor: impede execuções
+/// simultâneas (RN-12) e não cresce com o uso.
+model CheckRequest {
+  monitorId   String             @id @map("monitor_id") @db.Uuid
+  id          String             @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  status      CheckRequestStatus @default(PENDING)
+  requestedAt DateTime           @default(now()) @map("requested_at") @db.Timestamptz(6)
+  startedAt   DateTime?          @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime?          @map("finished_at") @db.Timestamptz(6)
+  resultId    BigInt?            @unique @map("result_id")
+
+  monitor Monitor      @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  result  CheckResult? @relation(fields: [resultId], references: [id], onDelete: SetNull)
+
+  @@index([status, requestedAt])
+  @@map("check_requests")
 }

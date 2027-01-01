@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { usesTlsOrIsLocal } from '../shared/db/client';
 
 const WEAK_SECRET = /troque|change.?me|changeme|secret|password|example/i;
 
@@ -8,19 +9,6 @@ const trustProxy = z
   .default('false')
   .refine((v) => /^(true|false|[0-9]|10)$/.test(v), 'use false ou o número de proxies (0 a 10)')
   .transform((v) => (v === 'true' || v === 'false' ? v === 'true' : Number(v)));
-
-const LOCAL_DB_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-/** Em produção, banco remoto só com TLS. */
-function usesTlsOrIsLocal(value: string): boolean {
-  try {
-    const url = new URL(value);
-    if (LOCAL_DB_HOSTS.has(url.hostname)) return true;
-    return ['require', 'verify-ca', 'verify-full'].includes(url.searchParams.get('sslmode') ?? '');
-  } catch {
-    return false;
-  }
-}
 
 const intFromEnv = (def: number, min = 1) => z.coerce.number().int().min(min).default(def);
 
@@ -50,6 +38,7 @@ const envSchema = z.object({
   RATE_LIMIT_PUBLIC_PER_MINUTE: intFromEnv(60),
   RATE_LIMIT_USER_PER_MINUTE: intFromEnv(120),
   RATE_LIMIT_MONITOR_WRITE_PER_MINUTE: intFromEnv(20),
+  RATE_LIMIT_MONITOR_CHECK_PER_MINUTE: intFromEnv(10),
   MAX_MONITORS_PER_USER: intFromEnv(20).pipe(z.number().max(100)),
 });
 
@@ -71,6 +60,7 @@ export interface AppConfig {
     publicPerMinute: number;
     userPerMinute: number;
     monitorWritesPerMinute: number;
+    monitorChecksPerMinute: number;
     monitorsPerUser: number;
   };
 }
@@ -122,6 +112,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       publicPerMinute: e.RATE_LIMIT_PUBLIC_PER_MINUTE,
       userPerMinute: e.RATE_LIMIT_USER_PER_MINUTE,
       monitorWritesPerMinute: e.RATE_LIMIT_MONITOR_WRITE_PER_MINUTE,
+      monitorChecksPerMinute: e.RATE_LIMIT_MONITOR_CHECK_PER_MINUTE,
       monitorsPerUser: e.MAX_MONITORS_PER_USER,
     },
   };

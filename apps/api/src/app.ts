@@ -17,6 +17,10 @@ import { authProtectedRoutes, authPublicRoutes } from './modules/auth/auth.route
 import { AuthService } from './modules/auth/auth.service';
 import { ACCESS_TOKEN_TTL_SECONDS } from './modules/auth/auth.constants';
 import { LoginThrottle } from './modules/auth/login-throttle';
+import { createChecksHandlers } from './modules/checks/checks.handlers';
+import { ChecksRepository } from './modules/checks/checks.repository';
+import { checksRoutes } from './modules/checks/checks.routes';
+import { ChecksService } from './modules/checks/checks.service';
 import { healthRoutes } from './modules/health/health.routes';
 import { systemResolver } from './modules/monitors/destination-policy';
 import type { HostResolver } from './modules/monitors/destination-policy';
@@ -136,6 +140,8 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
     ),
   );
 
+  const checksHandlers = createChecksHandlers(new ChecksService(new ChecksRepository(prisma)));
+
   await app.register(authGuard, { authService });
 
   // ── rotas sem limite e sem autenticação ──
@@ -172,6 +178,11 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
       prefix: '/v1/monitors',
       handlers: monitorsHandlers,
       writesPerMinute: config.limits.monitorWritesPerMinute,
+    });
+    await scope.register(checksRoutes, {
+      prefix: '/v1/monitors',
+      handlers: checksHandlers,
+      requestsPerMinute: config.limits.monitorChecksPerMinute,
     });
   });
 

@@ -1,0 +1,17 @@
+{
+  "name": "@pagode/net-policy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Política de destino contra SSRF, compartilhada entre API e worker. Pacote consumido como código-fonte.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
+  }
+}

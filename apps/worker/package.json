@@ -1,0 +1,35 @@
+{
+  "name": "@pagode/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/main.ts",
+    "predev": "pnpm --filter @pagode/api db:generate",
+    "build": "tsup",
+    "prebuild": "pnpm --filter @pagode/api db:generate",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "pretypecheck": "pnpm --filter @pagode/api db:generate",
+    "test": "vitest run",
+    "pretest": "pnpm --filter @pagode/api db:generate"
+  },
+  "dependencies": {
+    "@pagode/api": "workspace:*",
+    "@pagode/contracts": "workspace:*",
+    "@pagode/net-policy": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "tsup": "9.0.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

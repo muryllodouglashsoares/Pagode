@@ -7,6 +7,6 @@ export default defineConfig({
   platform: 'node',
   sourcemap: true,
   clean: true,
-  // contracts é consumido como código-fonte (DT-02): entra no bundle.
-  noExternal: ['@pagode/contracts'],
+  // Pacotes do monorepo são consumidos como código-fonte (DT-02): entram no bundle.
+  noExternal: ['@pagode/contracts', '@pagode/net-policy'],
 });

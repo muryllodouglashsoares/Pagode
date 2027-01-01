@@ -167,9 +167,13 @@ Pontos:
 
 ## 8. SSRF e política de destino
 
-> **Situação na Fase 2:** S-01, S-02, S-04 e S-11 estão implementados no cadastro e na edição
-> (`apps/api/src/modules/monitors/destination-policy.ts`). Isso **não basta** contra SSRF: S-03 e S-05 a S-10
-> são obrigatórios no worker da Fase 3 antes da primeira requisição. Ver [`monitors.md`](monitors.md) §5.
+> **Situação na Fase 3:** S-01 a S-08, S-11 e S-13 estão implementados (`packages/net-policy` e `apps/worker`).
+> **S-09 e S-10 (firewall de saída e metadados na infraestrutura) continuam pendentes** e devem ser resolvidos
+> antes de abrir o cadastro ao público.
+
+Na execução, o worker revalida o destino em cada salto e entrega ao socket somente os IPs aprovados (`lookup`
+fixo, sem segunda consulta DNS), mantendo `Host`, SNI e a verificação do certificado no nome original. Não envia
+cookies nem credenciais, usa uma conexão nova por salto e não lê o corpo.
 
 **Por que isso importa já no MVP.** O checker, que roda no servidor, faz requisições para URLs escolhidas por usuários. Sem controle, um usuário poderia fazer o servidor consultar `169.254.169.254` (metadados de nuvem), serviços internos ou o próprio banco. O risco existe a partir da primeira verificação executada; por isso a política abaixo é requisito da Fase 1, não evolução futura.
 
@@ -236,7 +240,7 @@ Hostnames bloqueados antes mesmo da resolução: `localhost`, `*.localhost`, `*.
 - Renovação de token em *single-flight* (várias requisições simultâneas esperam a mesma renovação). `401` após renovar encerra a sessão local.
 - Erro de TLS ao falar com a API é falha dura: não há opção de "continuar mesmo assim".
 
-**API → banco:** falha vira `503` genérico; `/ready` falha; o worker marca as execuções afetadas como `UNKNOWN`.
+**API → banco:** falha vira erro genérico; `/ready` falha. **Worker → banco:** sem banco não há como gravar; nada é marcado como concluído, o pedido termina `FAILED` e o worker tenta de novo com espera crescente.
 
 **Checker → alvo:** classificação em `failureKind` (§10 de `product-scope.md`); nenhuma falha do alvo derruba o worker (cada verificação isolada por timeout e captura de exceção).
 
